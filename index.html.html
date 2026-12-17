@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hành động nhỏ - Thay đổi lớn | Phòng chống Bạo lực học đường</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro cho tiếng Việt chuẩn đẹp -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#1E64F0',
+                            darkBlue: '#0F3B96',
+                            lightBlue: '#EAF2FF',
+                            yellow: '#FFB800',
+                            lightYellow: '#FFF7DB',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations & 16:9 Stage Styling */
+        body {
+            background: linear-gradient(135deg, #E0ECFF 0%, #F4F8FF 50%, #FFF9E6 100%);
+            font-family: 'Be Vietnam Pro', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Đảm bảo khung game luôn giữ tỷ lệ gọn gàng 16:9 trên màn hình lớn và co giãn tốt trên điện thoại */
+        .aspect-stage {
+            width: 100%;
+            max-width: 1120px;
+            aspect-ratio: 16 / 9;
+            min-height: 540px;
+        }
+
+        @media (max-width: 768px) {
+            .aspect-stage {
+                aspect-ratio: auto;
+                min-height: 92vh;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulseSoft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .btn-bounce {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-bounce:hover:not(:disabled) {
+            transform: translateY(-3px);
+        }
+        .btn-bounce:active:not(:disabled) {
+            transform: translateY(1px) scale(0.98);
+        }
+        
+        /* Hiệu ứng đổ bóng mềm mại */
+        .shadow-stage {
+            box-shadow: 0 25px 60px -15px rgba(30, 100, 240, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6 text-slate-800">
+
+    <!-- Khung chính tỷ lệ 16:9 -->
+    <div id="game-container" class="aspect-stage bg-white rounded-3xl shadow-stage relative overflow-hidden flex flex-col justify-between border-4 border-white">
+        
+        <!-- Họa tiết trang trí nền nhẹ nhàng -->
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-brand-yellow/20 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-brand-blue/15 rounded-full blur-2xl pointer-events-none"></div>
+
+        <!-- ==================== MÀN HÌNH 1: BẮT ĐẦU (START SCREEN) ==================== -->
+        <div id="start-screen" class="relative z-10 flex flex-col items-center justify-center h-full p-6 sm:p-10 text-center animate-fade-in-up">
+            <!-- Badge chủ đề -->
+            <div class="inline-flex items-center gap-2 bg-brand-lightBlue text-brand-blue px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold tracking-wide uppercase mb-4 shadow-sm border border-blue-100">
+                <span class="w-2 h-2 rounded-full bg-brand-yellow animate-ping"></span>
+                Phòng chống Bạo lực học đường
+            </div>
+
+            <!-- Icon Minh họa SVG -->
+            <div class="mb-4 relative">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-brand-blue to-blue-500 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-200 rotate-3">
+                    <svg class="w-12 h-12 sm:w-14 sm:h-14 text-white -rotate-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                </div>
+                <div class="absolute -bottom-2 -right-3 w-10 h-10 bg-brand-yellow rounded-full flex items-center justify-center shadow-md text-xl border-2 border-white">
+                    ✨
+                </div>
+            </div>
+
+            <!-- Tiêu đề chính -->
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-brand-darkBlue tracking-tight leading-tight mb-3">
+                Hành động nhỏ <br class="hidden sm:inline" />
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-blue to-amber-500">Thay đổi lớn</span>
+            </h1>
+
+            <!-- Mô tả luật chơi ngắn gọn -->
+            <p class="max-w-2xl text-slate-600 text-sm sm:text-lg leading-relaxed mb-8 font-medium">
+                Bạn sẽ trải qua <strong class="text-brand-blue">5 tình huống thực tế</strong> ở trường học. 
+                Mỗi lựa chọn sẽ ảnh hưởng đến <strong class="text-amber-600">Chỉ số Nhân ái</strong> (tối đa 100 điểm). 
+                Hãy chọn cách ứng xử an toàn và tích cực nhất nhé!
+            </p>
+
+            <!-- Nút bắt đầu -->
+            <button onclick="startGame()" class="btn-bounce group relative inline-flex items-center justify-center gap-3 bg-gradient-to-r from-brand-blue to-blue-600 hover:from-blue-600 hover:to-brand-darkBlue text-white font-bold text-lg sm:text-2xl px-10 py-4 rounded-2xl shadow-xl shadow-blue-300/60 cursor-pointer border-b-4 border-blue-800">
+                <span>Bắt đầu chơi</span>
+                <svg class="w-6 h-6 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                </svg>
+            </button>
+
+            <!-- Gợi ý nhỏ ở chân trang -->
+            <div class="mt-6 text-xs text-slate-400 font-medium">
+                Tương tác trực tiếp trên màn hình • Phù hợp trình chiếu lớp học & Canva
+            </div>
+        </div>
+
+        <!-- ==================== MÀN HÌNH 2: CHƠI GAME (QUIZ SCREEN) ==================== -->
+        <div id="quiz-screen" class="hidden relative z-10 flex flex-col h-full p-4 sm:p-7 md:p-8 justify-between">
+            
+            <!-- Thanh Header: Tiến độ & Điểm số -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <span id="question-counter" class="bg-brand-blue text-white font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow-sm">
+                        Câu 1/5
+                    </span>
+                    <div class="w-32 sm:w-48 md:w-64 h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-brand-blue to-brand-yellow rounded-full transition-all duration-500 ease-out" style="width: 20%;"></div>
+                    </div>
+                </div>
+
+                <!-- Bộ đếm Chỉ số Nhân ái -->
+                <div class="flex items-center gap-2 bg-brand-lightYellow border border-amber-200 px-4 py-1.5 rounded-xl shadow-sm">
+                    <span class="text-lg">💛</span>
+                    <div class="text-xs sm:text-sm font-bold text-amber-900">
+                        Chỉ số Nhân ái: <span id="score-display" class="text-brand-blue text-base sm:text-lg ml-1">0</span><span class="text-amber-600/80">/100</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khu vực Nội dung Tình huống -->
+            <div id="question-content" class="flex-1 flex flex-col justify-center my-4 animate-fade-in-up">
+                <div class="flex items-start gap-4 mb-5 bg-brand-lightBlue/60 border border-blue-100 p-4 sm:p-5 rounded-2xl">
+                    <div id="scenario-icon" class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 bg-white rounded-xl flex items-center justify-center text-2xl sm:text-3xl shadow-sm border border-blue-100">
+                        💬
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-brand-blue mb-1 block">Tình huống thực tế</span>
+                        <h2 id="question-text" class="text-base sm:text-xl md:text-2xl font-bold text-slate-800 leading-snug">
+                            Đang tải tình huống...
+                        </h2>
+                    </div>
+                </div>
+
+                <!-- Danh sách 3 Lựa chọn A, B, C -->
+                <div id="options-container" class="grid grid-cols-1 gap-3 sm:gap-3.5">
+                    <!-- Các nút đáp án sẽ được render bằng JS -->
+                </div>
+            </div>
+
+            <!-- Hộp Phản hồi (Feedback Box) & Nút Tiếp theo -->
+            <div id="feedback-area" class="hidden rounded-2xl p-4 sm:p-5 border-2 transition-all duration-300 animate-fade-in-up">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="text-2xl sm:text-3xl shrink-0 mt-0.5">✅</div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <h3 id="feedback-title" class="font-extrabold text-base sm:text-lg">Lựa chọn tuyệt vời!</h3>
+                                <span id="feedback-points" class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/80">+20 điểm</span>
+                            </div>
+                            <p id="feedback-text" class="text-xs sm:text-sm md:text-base font-medium leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <button id="next-btn" onclick="nextQuestion()" class="btn-bounce shrink-0 bg-brand-blue hover:bg-brand-darkBlue text-white font-bold text-sm sm:text-base px-6 py-3 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Câu tiếp theo</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MÀN HÌNH 3: KẾT QUẢ (RESULT SCREEN) ==================== -->
+        <div id="result-screen" class="hidden relative z-10 flex flex-col items-center justify-center h-full p-6 sm:p-10 text-center animate-fade-in-up">
+            <!-- Huy hiệu danh hiệu -->
+            <div id="result-badge" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center text-5xl sm:text-6xl shadow-xl mb-4 border-4 border-white bg-gradient-to-br from-brand-yellow to-amber-400">
+                🏆
+            </div>
+
+            <div class="text-xs sm:text-sm font-bold uppercase tracking-widest text-brand-blue mb-1">Hoàn thành thử thách</div>
+            <h2 id="result-title" class="text-3xl sm:text-5xl font-extrabold text-brand-darkBlue mb-2">Đại sứ Nhân ái</h2>
+
+            <!-- Tổng điểm -->
+            <div class="inline-flex items-center gap-3 bg-brand-lightBlue border-2 border-blue-200 px-6 py-2.5 rounded-2xl my-3 shadow-sm">
+                <span class="text-slate-600 font-semibold text-sm sm:text-base">Tổng Chỉ số Nhân ái:</span>
+                <span id="final-score" class="text-2xl sm:text-3xl font-extrabold text-brand-blue">100</span>
+                <span class="text-slate-400 font-bold">/ 100</span>
+            </div>
+
+            <p id="result-description" class="max-w-2xl text-slate-600 text-sm sm:text-base font-medium mb-6 leading-relaxed">
+                Bạn thật sự là một người bạn tuyệt vời! Những hành động nhỏ nhưng đầy dũng cảm và tử tế của bạn góp phần xây dựng một môi trường học đường an toàn và yêu thương.
+            </p>
+
+            <!-- Thông điệp & Tổng đài 111 -->
+            <div class="w-full max-w-2xl bg-gradient-to-r from-brand-blue to-blue-600 text-white rounded-2xl p-4 sm:p-5 shadow-lg mb-7 flex flex-col sm:flex-row items-center justify-between gap-4 border-b-4 border-blue-800">
+                <div class="text-left">
+                    <div class="text-xs font-bold uppercase text-brand-yellow tracking-wider mb-1">Thông điệp cùng hành động</div>
+                    <p class="text-sm sm:text-base font-semibold leading-snug">
+                        “Im lặng không phải là giải pháp. Hãy lên tiếng, lắng nghe và chung tay đẩy lùi bạo lực học đường!”
+                    </p>
+                </div>
+                <div class="shrink-0 bg-white text-brand-darkBlue rounded-xl px-4 py-2.5 text-center shadow-md">
+                    <div class="text-[11px] font-bold uppercase text-slate-500 leading-none mb-1">Tổng đài Bảo vệ Trẻ em</div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-wider leading-none flex items-center justify-center gap-1.5">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                        </svg>
+                        111
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút Chơi lại -->
+            <button onclick="restartGame()" class="btn-bounce bg-brand-yellow hover:bg-amber-400 text-amber-950 font-extrabold text-base sm:text-xl px-8 py-3.5 rounded-2xl shadow-lg shadow-amber-200 border-b-4 border-amber-600 flex items-center gap-2 cursor-pointer">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                <span>Chơi lại</span>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Dữ liệu 5 tình huống thực tế về phòng chống bạo lực học đường
+        const scenarios = [
+            {
+                icon: "💬",
+                question: "Bạn chứng kiến một bạn cùng lớp đang bị cả nhóm cô lập, bịa đặt chuyện và nói xấu trong nhóm chat chung của lớp.",
+                options: [
+                    {
+                        label: "A",
+                        text: "Chụp màn hình làm bằng chứng, nhắn tin an ủi bạn ấy và báo cho giáo viên chủ nhiệm.",
+                        points: 20,
+                        type: "good", // xanh
+                        title: "Lựa chọn tuyệt vời & an toàn!",
+                        feedback: "Bạo lực mạng gây tổn thương tinh thần rất lớn. Lưu lại bằng chứng và báo cho người lớn đáng tin cậy là cách bảo vệ bạn hiệu quả nhất."
+                    },
+                    {
+                        label: "B",
+                        text: "Im lặng xem và không tham gia bình luận để tránh rắc rối cho bản thân.",
+                        points: 10,
+                        type: "medium", // vàng
+                        title: "Chưa thực sự đủ!",
+                        feedback: "Dù bạn không trực tiếp nói xấu, nhưng sự im lặng có thể khiến người bắt nạt nghĩ hành vi đó là bình thường và khiến nạn nhân cảm thấy đơn độc hơn."
+                    },
+                    {
+                        label: "C",
+                        text: "Hùa theo bình luận trêu chọc để không bị tách khỏi nhóm bạn trong lớp.",
+                        points: 0,
+                        type: "bad", // đỏ
+                        title: "Hành động gây tổn thương!",
+                        feedback: "Tham gia vào việc cô lập, nói xấu bạn là tiếp tay cho bạo lực học đường trên mạng. Hãy suy nghĩ xem nếu mình là người bị nói xấu thì sẽ buồn thế nào."
+                    }
+                ]
+            },
+            {
+                icon: "🎒",
+                question: "Ở hành lang, bạn thấy một nhóm học sinh lớn hơn đang chặn đường, trêu chọc và giật cặp của một em lớp dưới.",
+                options: [
+                    {
+                        label: "A",
+                        text: "Đứng lại xem và hô hào cổ vũ cho kịch tính.",
+                        points: 0,
+                        type: "bad", // đỏ
+                        title: "Không nên cổ vũ bạo lực!",
+                        feedback: "Việc đứng xem và cổ vũ làm tăng thêm sự hung hăng của nhóm bắt nạt và khiến em học sinh lớp dưới hoảng sợ hơn."
+                    },
+                    {
+                        label: "B",
+                        text: "Nhanh chóng chạy đi tìm thầy cô hoặc bảo vệ gần nhất để nhờ can thiệp kịp thời.",
+                        points: 20,
+                        type: "good", // xanh
+                        title: "Rất thông minh & đảm bảo an toàn!",
+                        feedback: "Bạn không nên tự mình đối đầu với nhóm học sinh lớn hơn vì có thể gây nguy hiểm. Gọi thầy cô hoặc bảo vệ là cách xử lý an toàn và hiệu quả nhất."
+                    },
+                    {
+                        label: "C",
+                        text: "Đi nhanh qua vì nghĩ đó không phải việc của mình và sợ bị liên lụy.",
+                        points: 10,
+                        type: "medium", // vàng
+                        title: "Có thể làm tốt hơn!",
+                        feedback: "Sự lo lắng cho an toàn bản thân là dễ hiểu, nhưng bạn vẫn có thể giúp đỡ an toàn từ xa bằng cách báo ngay cho thầy cô hoặc phòng bảo vệ."
+                    }
+                ]
+            },
+            {
+                icon: "🪞",
+                question: "Một bạn trong lớp thường xuyên bị mọi người chế giễu, đặt biệt danh xấu vì ngoại hình (body shaming).",
+                options: [
+                    {
+                        label: "A",
+                        text: "Chủ động lại gần trò chuyện, khen ngợi điểm tốt của bạn và nhắc khéo các bạn khác dừng lại.",
+                        points: 20,
+                        type: "good", // xanh
+                        title: "Trái tim ấm áp & dũng cảm!",
+                        feedback: "Sự đồng cảm và lời nói tử tế của bạn là chỗ dựa tinh thần cực kỳ quý giá giúp bạn ấy lấy lại sự tự tin và biết rằng mình không hề cô đơn."
+                    },
+                    {
+                        label: "B",
+                        text: "Cười trừ cho qua vì nghĩ mọi người chỉ đang đùa vui cho không khí lớp sôi nổi.",
+                        points: 0,
+                        type: "bad", // đỏ
+                        title: "Lời đùa không vui!",
+                        feedback: "Body shaming không bao giờ là trò đùa. Nụ cười hưởng ứng vô tình khiến hành vi xúc phạm này tiếp diễn và để lại vết thương tâm lý lâu dài."
+                    },
+                    {
+                        label: "C",
+                        text: "Không tham gia trêu chọc nhưng cũng không dám lại gần bạn ấy vì sợ bị trêu theo.",
+                        points: 10,
+                        type: "medium", // vàng
+                        title: "Thêm một chút dũng cảm nhé!",
+                        feedback: "Không chế giễu bạn là điều tốt. Bạn có thể bắt đầu bằng việc âm thầm hỏi thăm, lắng nghe bạn ấy sau giờ học khi không có ai xung quanh."
+                    }
+                ]
+            },
+            {
+                icon: "📱",
+                question: "Một người bạn rủ bạn quay clip cảnh hai bạn khác đang đánh nhau để đăng lên mạng xã hội câu like.",
+                options: [
+                    {
+                        label: "A",
+                        text: "Đồng ý quay clip nhưng chỉ gửi riêng trong nhóm bạn thân chứ không đăng công khai.",
+                        points: 0,
+                        type: "bad", // đỏ
+                        title: "Nguy cơ lan truyền rất cao!",
+                        feedback: "Dù chỉ gửi trong nhóm kín, clip vẫn rất dễ bị phát tán rộng rãi, gây tổn hại nghiêm trọng đến danh dự và tâm lý của các bạn trong clip."
+                    },
+                    {
+                        label: "B",
+                        text: "Từ chối quay nhưng đứng lại quay lưng hoặc cầm điện thoại xem tiếp.",
+                        points: 10,
+                        type: "medium", // vàng
+                        title: "Chưa ngăn chặn được sự việc!",
+                        feedback: "Từ chối quay clip là đúng, nhưng thay vì đứng xem, bạn nên rời khỏi đó và nhanh chóng báo cho thầy cô để can ngăn hai bạn."
+                    },
+                    {
+                        label: "C",
+                        text: "Từ chối dứt khoát, khuyên bạn không nên quay và nhanh chóng đi báo thầy cô để ngăn chặn.",
+                        points: 20,
+                        type: "good", // xanh
+                        title: "Ứng xử rất văn minh & bản lĩnh!",
+                        feedback: "Bạn đã hành động đúng đắn khi không tiếp tay cho việc phát tán bạo lực trên mạng xã hội và kịp thời tìm sự hỗ trợ từ nhà trường."
+                    }
+                ]
+            },
+            {
+                icon: "🤝",
+                question: "Một người bạn thân gần đây có dấu hiệu buồn bã, sợ hãi, ngại đến trường và xuất hiện vết bầm nhưng không chịu nói.",
+                options: [
+                    {
+                        label: "A",
+                        text: "Hỏi gặng liên tục trước mặt nhiều người để ép bạn phải khai ra sự thật.",
+                        points: 0,
+                        type: "bad", // đỏ
+                        title: "Cách tiếp cận chưa phù hợp!",
+                        feedback: "Hỏi trước đông người sẽ khiến bạn ấy xấu hổ, sợ hãi và càng khép kín hơn. Nạn nhân cần cảm giác an toàn tuyệt đối để mở lòng."
+                    },
+                    {
+                        label: "B",
+                        text: "Kiên nhẫn lắng nghe ở nơi riêng tư, trấn an bạn và đề nghị cùng gặp thầy cô tư vấn tâm lý hoặc gia đình.",
+                        points: 20,
+                        type: "good", // xanh
+                        title: "Người bạn thực thụ!",
+                        feedback: "Sự kiên nhẫn, bảo mật và đồng hành của bạn sẽ giúp bạn ấy có thêm dũng khí để tìm kiếm sự giúp đỡ chuyên nghiệp từ người lớn và nhà trường."
+                    },
+                    {
+                        label: "C",
+                        text: "Tôn trọng vì bạn không muốn nói nên không hỏi thêm hay kể với ai nữa.",
+                        points: 10,
+                        type: "medium", // vàng
+                        title: "Cần quan tâm chủ động hơn!",
+                        feedback: "Tôn trọng sự riêng tư là tốt, nhưng khi có dấu hiệu bạo lực thể chất (vết bầm), bạn rất cần báo nhẹ nhàng cho giáo viên hoặc gia đình để bảo vệ bạn ấy."
+                    }
+                ]
+            }
+        ];
+
+        // Biến trạng thái trò chơi
+        let currentQuestionIndex = 0;
+        let totalScore = 0;
+        let answered = false;
+
+        // Các element DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreDisplay = document.getElementById('score-display');
+        const scenarioIcon = document.getElementById('scenario-icon');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackPoints = document.getElementById('feedback-points');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+
+        // Bắt đầu trò chơi
+        function startGame() {
+            currentQuestionIndex = 0;
+            totalScore = 0;
+            updateScoreUI();
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // Chơi lại
+        function restartGame() {
+            startGame();
+        }
+
+        // Cập nhật hiển thị điểm
+        function updateScoreUI() {
+            scoreDisplay.textContent = totalScore;
+        }
+
+        // Tải tình huống hiện tại
+        function loadQuestion() {
+            answered = false;
+            const currentQ = scenarios[currentQuestionIndex];
+
+            // Cập nhật thanh tiến độ
+            questionCounter.textContent = `Câu ${currentQuestionIndex + 1}/${scenarios.length}`;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / scenarios.length) * 100}%`;
+
+            // Ẩn khung phản hồi
+            feedbackArea.classList.add('hidden');
+
+            // Hiển thị nội dung câu hỏi
+            scenarioIcon.textContent = currentQ.icon;
+            questionText.textContent = currentQ.question;
+
+            // Tạo lại animation cho khu vực câu hỏi
+            const contentDiv = document.getElementById('question-content');
+            contentDiv.classList.remove('animate-fade-in-up');
+            void contentDiv.offsetWidth; // trigger reflow
+            contentDiv.classList.add('animate-fade-in-up');
+
+            // Render 3 đáp án
+            optionsContainer.innerHTML = '';
+            currentQ.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn btn-bounce w-full text-left flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-blue hover:bg-brand-lightBlue/50 transition-all cursor-pointer shadow-sm";
+                btn.innerHTML = `
+                    <span class="option-label w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-brand-lightBlue text-brand-blue font-extrabold text-base sm:text-lg flex items-center justify-center border border-blue-100 transition-colors">
+                        ${opt.label}
+                    </span>
+                    <span class="text-sm sm:text-base md:text-lg font-semibold text-slate-700 leading-snug">
+                        ${opt.text}
+                    </span>
+                `;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Đổi text nút tiếp theo nếu là câu cuối
+            if (currentQuestionIndex === scenarios.length - 1) {
+                nextBtn.querySelector('span').textContent = 'Xem kết quả';
+            } else {
+                nextBtn.querySelector('span').textContent = 'Câu tiếp theo';
+            }
+        }
+
+        // Xử lý khi người chơi chọn 1 đáp án
+        function selectOption(optionIndex, selectedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const currentQ = scenarios[currentQuestionIndex];
+            const selectedOpt = currentQ.options[optionIndex];
+
+            // Cộng điểm
+            totalScore += selectedOpt.points;
+            updateScoreUI();
+
+            // Khóa tất cả các nút đáp án
+            const allBtns = optionsContainer.querySelectorAll('button');
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-brand-blue', 'hover:bg-brand-lightBlue/50', 'cursor-pointer');
+                if (btn !== selectedBtn) {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // Xác định màu sắc theo mức độ (Xanh / Vàng / Đỏ)
+            let boxClasses = '';
+            let labelClasses = '';
+            let iconChar = '';
+            let titleColor = '';
+
+            if (selectedOpt.type === 'good') {
+                selectedBtn.classList.remove('border-slate-200', 'bg-white');
+                selectedBtn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-200');
+                labelClasses = 'bg-emerald-500 text-white border-emerald-600';
+                boxClasses = 'bg-emerald-50 border-emerald-400 text-emerald-950';
+                titleColor = 'text-emerald-800';
+                iconChar = '🌟';
+            } else if (selectedOpt.type === 'medium') {
+                selectedBtn.classList.remove('border-slate-200', 'bg-white');
+                selectedBtn.classList.add('border-amber-400', 'bg-amber-50', 'ring-2', 'ring-amber-200');
+                labelClasses = 'bg-amber-400 text-amber-950 border-amber-500';
+                boxClasses = 'bg-amber-50 border-amber-400 text-amber-950';
+                titleColor = 'text-amber-800';
+                iconChar = '💡';
+            } else {
+                selectedBtn.classList.remove('border-slate-200', 'bg-white');
+                selectedBtn.classList.add('border-rose-500', 'bg-rose-50', 'ring-2', 'ring-rose-200');
+                labelClasses = 'bg-rose-500 text-white border-rose-600';
+                boxClasses = 'bg-rose-50 border-rose-400 text-rose-950';
+                titleColor = 'text-rose-800';
+                iconChar = '⚠️';
+            }
+
+            const selectedLabel = selectedBtn.querySelector('.option-label');
+            selectedLabel.className = `option-label w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl font-extrabold text-base sm:text-lg flex items-center justify-center border ${labelClasses}`;
+
+            // Hiển thị hộp phản hồi
+            feedbackArea.className = `rounded-2xl p-4 sm:p-5 border-2 transition-all duration-300 animate-fade-in-up ${boxClasses}`;
+            feedbackIcon.textContent = iconChar;
+            feedbackTitle.textContent = selectedOpt.title;
+            feedbackTitle.className = `font-extrabold text-base sm:text-lg ${titleColor}`;
+            feedbackPoints.textContent = `+${selectedOpt.points} điểm`;
+            feedbackText.textContent = selectedOpt.feedback;
+        }
+
+        // Chuyển câu tiếp theo hoặc màn hình kết thúc
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < scenarios.length) {
+                loadQuestion();
+            } else {
+                showResultScreen();
+            }
+        }
+
+        // Hiển thị màn hình kết quả
+        function showResultScreen() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const finalScoreEl = document.getElementById('final-score');
+            const resultTitle = document.getElementById('result-title');
+            const resultDescription = document.getElementById('result-description');
+            const resultBadge = document.getElementById('result-badge');
+
+            finalScoreEl.textContent = totalScore;
+
+            if (totalScore >= 80) {
+                resultBadge.textContent = '🏆';
+                resultBadge.className = 'w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center text-5xl sm:text-6xl shadow-xl mb-4 border-4 border-white bg-gradient-to-br from-brand-yellow to-amber-400';
+                resultTitle.textContent = 'Đại sứ Nhân ái';
+                resultDescription.textContent = 'Tuyệt vời! Bạn có sự thấu cảm sâu sắc và kỹ năng ứng xử rất an toàn, bản lĩnh. Những hành động tử tế của bạn chính là lá chắn vững chắc bảo vệ bạn bè trước bạo lực học đường.';
+            } else if (totalScore >= 50) {
+                resultBadge.textContent = '🌟';
+                resultBadge.className = 'w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center text-5xl sm:text-6xl shadow-xl mb-4 border-4 border-white bg-gradient-to-br from-brand-blue to-sky-400';
+                resultTitle.textContent = 'Người bạn Tốt';
+                resultDescription.textContent = 'Bạn là người tốt bụng và không hề cổ vũ bạo lực! Đôi khi chỉ cần thêm một chút dũng cảm để lên tiếng hoặc nhờ thầy cô hỗ trợ, bạn sẽ giúp được nhiều bạn bè hơn nữa.';
+            } else {
+                resultBadge.textContent = '🌱';
+                resultBadge.className = 'w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center text-5xl sm:text-6xl shadow-xl mb-4 border-4 border-white bg-gradient-to-br from-emerald-400 to-teal-500';
+                resultTitle.textContent = 'Cần thêm sự dũng cảm';
+                resultDescription.textContent = 'Đừng lo lắng nhé! Hãy thử chơi lại và suy nghĩ kỹ hơn ở từng tình huống. Mỗi hành động nhỏ, sự lắng nghe và dũng cảm tìm kiếm sự giúp đỡ đều có thể tạo nên thay đổi lớn.';
+            }
+        }
+    </script>
+</body>
+</html>
